@@ -47,7 +47,7 @@ export default function Navigation() {
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-50 h-[68px] transition-[background-color,border-color] duration-300 border-b ${
-          solid ? 'bg-[rgba(5,8,13,0.78)] backdrop-blur-md border-[var(--rule-soft)]' : 'bg-transparent border-transparent'
+          solid ? 'bg-[color-mix(in_srgb,var(--paper)_78%,transparent)] backdrop-blur-md border-[var(--rule-soft)]' : 'bg-transparent border-transparent'
         }`}
         role="banner"
       >

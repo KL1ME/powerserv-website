@@ -228,6 +228,28 @@
 
 /* ===== PROJECTS PAGE ===== */
 
+/* Brand navy for the project register: same tokens, bluer values. */
+html.theme-navy {
+  --paper: #0A1E32;
+  --paper-2: #0F2942;
+  --paper-3: #163450;
+  --ink-2: #AFBCCD;
+  --ink-3: #8193A9;
+  --rule: rgba(160, 195, 235, 0.2);
+  --rule-soft: rgba(160, 195, 235, 0.11);
+}
+
+/* A faint drawing grid behind the page header, fading out towards the edges. */
+.projects-hero-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(160, 195, 235, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160, 195, 235, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 70% 40%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 80% at 70% 40%, #000 20%, transparent 75%);
+}
+
 .projects-hero-glow {
   position: absolute; inset: -20% -10% auto 30%; height: 120%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(232, 168, 56, 0.08), transparent 70%);
@@ -272,7 +294,7 @@ button.legend-item:hover { background: rgba(255, 255, 255, 0.02); }
 
 .project-toolbar {
   position: relative; z-index: 30;
-  background: rgba(5, 8, 13, 0.86); backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(14px);
   border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
 }
 /* Sticky only where it leaves room for the list; on phones it would fill a quarter of the screen. */
@@ -297,8 +319,14 @@ button.legend-item:hover { background: rgba(255, 255, 255, 0.02); }
 .toolbar-select option { background: var(--paper-2); color: var(--ink); }
 
 /* A datasheet: a reference strip, then description and figures beside the spec. */
-.datasheets { border-bottom: 1px solid var(--rule); }
-.datasheet { border-top: 1px solid var(--rule); padding: 0 0 40px; }
+.datasheets { display: grid; gap: 16px; }
+.datasheet {
+  padding: 0 20px 28px; background: var(--paper-2);
+  border: 1px solid var(--rule-soft); border-top: 2px solid var(--sector, var(--rule));
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+.datasheet:hover { border-color: var(--rule); border-top-color: var(--sector, var(--rule)); }
+@media (min-width: 768px) { .datasheet { padding: 0 36px 36px; } }
 .datasheet-strip {
   display: flex; align-items: center; gap: 20px; padding: 14px 0; margin-bottom: 26px;
   border-bottom: 1px solid var(--rule-soft);

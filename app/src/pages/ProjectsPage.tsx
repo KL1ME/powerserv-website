@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, Search, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import SectorBar from '@/components/sections/SectorBar';
@@ -59,7 +59,11 @@ const CODE: Record<Discipline, string> = {
 function Datasheet({ project: p, index }: { project: Project; index: number }) {
   const has = new Set(p.disciplines);
   return (
-    <article className="datasheet" aria-labelledby={`sheet-${p.id}`}>
+    <article
+      className="datasheet"
+      aria-labelledby={`sheet-${p.id}`}
+      style={{ '--sector': sectorColor[p.sector] } as CSSProperties}
+    >
       <header className="datasheet-strip">
         <span className="tabular-nums">No. {String(index + 1).padStart(2, '0')}</span>
         <span className="tabular-nums">{p.year}</span>
@@ -162,6 +166,7 @@ export default function ProjectsPage() {
     <>
       {/* ===== Header ===== */}
       <section className="relative overflow-hidden pt-[104px] md:pt-[120px] pb-16 md:pb-20" aria-labelledby="projects-page-heading">
+        <div className="projects-hero-grid" aria-hidden="true" />
         <div className="projects-hero-glow" aria-hidden="true" />
         <div className="container-wide relative">
           <Link
