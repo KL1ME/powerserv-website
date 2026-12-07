@@ -109,7 +109,7 @@ export default function Projects() {
         <div className="flex flex-wrap items-baseline justify-between gap-4 mb-8">
           <h3 className="text-h2">Selected work</h3>
           <Link to="/projects" className="text-link text-[15px] text-[var(--ink-2)] hover:text-[var(--ink)]">
-            All technical datasheets
+            All projects in detail
           </Link>
         </div>
         <ol className="work-cards">

@@ -22,6 +22,8 @@ export type Project = {
   client?: string;
   /** Engineering disciplines named in the register or the contract. */
   disciplines: Discipline[];
+  /** The project's own photo or logo, relative to public/ (e.g. "assets/projects/p003.jpg"). */
+  image?: string;
 };
 
 /** The engineering disciplines a project can cover, in datasheet order. */

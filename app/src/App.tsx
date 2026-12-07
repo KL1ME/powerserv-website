@@ -9,6 +9,7 @@ import Projects from './components/sections/Projects';
 import Footer from './components/sections/Footer';
 import Team from './components/sections/Team';
 import ProjectsPage from './pages/ProjectsPage';
+import ProjectDetailPage from './pages/ProjectDetailPage';
 
 function HomePage() {
   return (
@@ -55,6 +56,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/team" element={<Team />} />
           <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:id" element={<ProjectDetailPage />} />
         </Routes>
       </main>
       <Footer />

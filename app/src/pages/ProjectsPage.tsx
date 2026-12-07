@@ -1,21 +1,22 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowLeft, Search, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import ProjectCard from '@/components/sections/ProjectCard';
 import SectorTiles from '@/components/sections/SectorTiles';
 import { projects } from '@/data/projects';
 import { disciplines, type Discipline, type Project } from '@/data/projectTypes';
 import { sectorColor, sectors, type Sector } from '@/data/sectors';
+import { detailed } from '@/lib/projectCovers';
 import { placeLabel, plural } from '@/lib/projectPlaces';
 
 const YEARS = [...new Set(projects.map((p) => p.year))].sort((a, b) => a - b);
 const FIRST = YEARS[0];
 const LAST = YEARS[YEARS.length - 1];
 const ABROAD = [...new Set(projects.filter((p) => p.country !== 'Greece').map((p) => p.country))];
-const DETAILED = projects.filter((p) => p.summary);
 const HERO = `${import.meta.env.BASE_URL}assets/hero/energy-substation.jpg`;
 const SECTORS = sectors.filter((s) => projects.some((p) => p.sector === s));
 
-/** Datasheets and register rows shown before "Show all". */
+/** Project cards and register rows shown before "Show all". */
 const SHEETS = 12;
 const ROWS = 30;
 
@@ -42,84 +43,6 @@ function matches(project: Project, query: string) {
     .toLowerCase()
     .split(/\s+/)
     .every((word) => haystack.includes(word));
-}
-
-/** Short codes for the discipline matrix, so a row of eight still fits on a phone. */
-const CODE: Record<Discipline, string> = {
-  Electrical: 'EL',
-  Lighting: 'LT',
-  HVAC: 'HV',
-  'Plumbing & drainage': 'PD',
-  'Fire protection': 'FP',
-  'Energy performance': 'EP',
-  Mechanical: 'ME',
-  'Communications & security': 'CS',
-};
-
-function Datasheet({ project: p, index }: { project: Project; index: number }) {
-  const has = new Set(p.disciplines);
-  return (
-    <article
-      className="datasheet"
-      aria-labelledby={`sheet-${p.id}`}
-      style={{ '--sector': sectorColor[p.sector] } as CSSProperties}
-    >
-      <header className="datasheet-strip">
-        <span className="inline-flex items-center gap-2">
-          <i className="w-2 h-2 rounded-[2px]" style={{ background: sectorColor[p.sector] }} aria-hidden="true" />
-          {p.sector}
-        </span>
-        <span className="tabular-nums">{p.year}</span>
-      </header>
-      <span className="datasheet-index tabular-nums" aria-hidden="true">
-        {String(index + 1).padStart(2, '0')}
-      </span>
-
-      <h3 id={`sheet-${p.id}`} className="datasheet-title">
-        {p.title}
-      </h3>
-      <p className="mt-2 text-[14px] text-[var(--ink-3)]">{placeLabel(p)}</p>
-
-      <p className="mt-6 text-[15.5px] leading-[1.7] text-[var(--ink-2)]">{p.summary}</p>
-
-      {p.specs.length > 0 && (
-        <ul className="datasheet-figures" aria-label="Key figures">
-          {p.specs.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
-      )}
-
-      <div className="datasheet-foot">
-        <dl className="datasheet-spec">
-          <div>
-            <dt>Scope</dt>
-            <dd>{p.services.join(' · ')}</dd>
-          </div>
-          {p.client && (
-            <div>
-              <dt>Client</dt>
-              <dd>{p.client}</dd>
-            </div>
-          )}
-        </dl>
-
-        {p.disciplines.length > 0 && (
-          <div className="mt-5">
-            <p className="datasheet-label">Disciplines</p>
-            <ul className="discipline-strip" aria-hidden="true">
-              {disciplines.map((d) => (
-                <li key={d} className={has.has(d) ? 'is-on' : undefined} title={d}>
-                  {CODE[d]}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-[13.5px] leading-[1.55] text-[var(--ink-2)]">{p.disciplines.join(' · ')}</p>
-          </div>
-        )}
-      </div>
-    </article>
-  );
 }
 
 export default function ProjectsPage() {
@@ -181,7 +104,7 @@ export default function ProjectsPage() {
             </h1>
             <p className="text-body-lg text-[var(--ink-2)] max-w-[52ch]">
               Studies, design, supervision and project management for substations, plants, buildings, networks and
-              landfills. Each datasheet sets out the technical scope, the disciplines involved and the key figures.
+              landfills. Open a project for its scope, the disciplines involved and the key figures.
             </p>
           </div>
 
@@ -191,8 +114,8 @@ export default function ProjectsPage() {
               <dd>{projects.length}</dd>
             </div>
             <div>
-              <dt>Technical datasheets</dt>
-              <dd>{DETAILED.length}</dd>
+              <dt>Projects in detail</dt>
+              <dd>{detailed.length}</dd>
             </div>
             <div>
               <dt>Countries abroad</dt>
@@ -277,24 +200,24 @@ export default function ProjectsPage() {
           </div>
         )}
 
-        {/* ===== Datasheets ===== */}
+        {/* ===== Projects with a page of their own ===== */}
         {sheets.length > 0 && (
-          <section className="pt-16 md:pt-20" aria-labelledby="datasheets-heading">
+          <section className="pt-16 md:pt-20" aria-labelledby="cards-heading">
             <div className="flex flex-wrap items-baseline justify-between gap-4 mb-8">
-              <h2 id="datasheets-heading" className="text-h2">
-                Technical datasheets
+              <h2 id="cards-heading" className="text-h2">
+                Projects in detail
               </h2>
               <p className="text-[14px] text-[var(--ink-3)] tabular-nums">{plural(sheets.length, 'project')}</p>
             </div>
-            <div className="datasheets">
+            <div className="project-cards">
               {(allSheets ? sheets : sheets.slice(0, SHEETS)).map((p) => (
-                <Datasheet key={p.id} project={p} index={DETAILED.indexOf(p)} />
+                <ProjectCard key={p.id} project={p} />
               ))}
             </div>
             {!allSheets && sheets.length > SHEETS && (
               <div className="pt-10 text-center">
                 <button type="button" onClick={() => setAllSheets(true)} className="btn btn-md btn-outline-dark">
-                  Show all {sheets.length} datasheets
+                  Show all {sheets.length} projects
                 </button>
               </div>
             )}
