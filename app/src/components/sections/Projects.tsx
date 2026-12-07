@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { projects as register } from '@/data/projects';
-import SectorTiles from './SectorTiles';
 import { sectorColor, type Sector } from '@/data/sectors';
 
 const abroad = register.filter((p) => p.country !== 'Greece');
@@ -95,15 +94,12 @@ export default function Projects() {
           </Link>
         </div>
 
-        <div className="grid gap-8 lg:gap-20 lg:grid-cols-[auto_minmax(0,1fr)] items-end mb-10 md:mb-12">
+        <div className="grid gap-8 lg:gap-20 lg:grid-cols-[auto_minmax(0,1fr)] items-end mb-24 md:mb-32">
           <p className="text-display reveal">{register.length}</p>
           <p className="text-body-lg text-[var(--ink-2)] max-w-[52ch] reveal lg:pb-3">
             projects since {Math.min(...register.map((p) => p.year))}: {register.length - abroad.length} in Greece and{' '}
             {abroad.length} abroad, in {countriesAbroad.join(', ').replace(/, ([^,]*)$/, ' and $1')}.
           </p>
-        </div>
-        <div className="reveal mb-24 md:mb-32">
-          <SectorTiles projects={register} linkTo={(s) => `/projects?sector=${s}`} />
         </div>
 
         <div className="flex flex-wrap items-baseline justify-between gap-4 mb-8">

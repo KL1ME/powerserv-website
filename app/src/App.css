@@ -175,38 +175,42 @@
 .hero-progress button.is-done .bar > i { transform: scaleX(1); }
 @keyframes heroBar { to { transform: scaleX(1); } }
 
-/* ===== SECTOR CHAPTERS (sticky, scroll driven) ===== */
+/* ===== SECTORS (home): six photo panels, each opening its projects ===== */
 
-.chapters { position: relative; }
-.chapters-stage {
-  position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate;
-  display: flex; align-items: flex-end;
+.sector-panels { display: grid; gap: 12px; }
+@media (min-width: 640px) { .sector-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .sector-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+.sector-panel {
+  position: relative; display: flex; align-items: flex-end; overflow: hidden; isolation: isolate;
+  aspect-ratio: 16 / 11; width: 100%; text-align: left; background: var(--paper-2);
 }
-.chapter-media {
-  position: absolute; inset: 0; z-index: -1;
-  background-size: cover; background-position: center;
-  opacity: 0; transform: scale(1.06);
-  transition: opacity 0.9s ease, transform 1.6s ease;
+@media (min-width: 1024px) { .sector-panel { aspect-ratio: 4 / 4.2; } }
+.sector-panel-img {
+  position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: center;
+  filter: saturate(0.85); transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.5s ease;
 }
-.chapter-media.is-active { opacity: 1; transform: scale(1); }
-.chapters-stage::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    linear-gradient(180deg, var(--paper) 0%, rgba(10, 30, 50, 0.2) 22%, rgba(10, 30, 50, 0.5) 62%, var(--paper) 100%),
-    linear-gradient(90deg, rgba(10, 30, 50, 0.92) 0%, rgba(10, 30, 50, 0.7) 35%, rgba(10, 30, 50, 0.1) 70%);
+.sector-panel::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 10%, transparent) 0%, color-mix(in srgb, var(--paper) 35%, transparent) 45%, color-mix(in srgb, var(--paper) 92%, transparent) 100%);
+  transition: opacity 0.5s ease;
 }
-.chapter-list button {
-  display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; width: 100%;
-  text-align: left; padding: 15px 0; border-top: 1px solid var(--rule);
-  color: var(--ink-3); transition: color 0.4s ease;
+.sector-panel::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: var(--sector); transform: scaleX(0); transform-origin: left; transition: transform 0.5s ease;
 }
-.chapter-list li:last-child button { border-bottom: 1px solid var(--rule); }
-.chapter-list button[aria-current='true'] { color: var(--ink); }
-.chapter-list button:hover { color: var(--ink-2); }
-.chapter-list button[aria-current='true']:hover { color: var(--ink); }
-@media (max-width: 640px) {
-  .chapter-list button { grid-template-columns: 5.5rem 1fr; padding: 13px 0; }
+.sector-panel-text { display: flex; flex-direction: column; gap: 8px; padding: 24px; }
+@media (min-width: 768px) { .sector-panel-text { padding: 28px 30px 30px; } }
+.sector-panel-name { font-size: clamp(1.5rem, 2.2vw, 1.9rem); font-weight: 300; letter-spacing: -0.02em; line-height: 1.15; color: var(--ink); }
+.sector-panel-line { font-size: 15px; line-height: 1.5; color: var(--ink-2); max-width: 32ch; }
+.sector-panel-more {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
+  font-size: 14px; font-weight: 500; color: var(--ink); transition: color 0.3s ease;
 }
+.sector-panel-more svg { transition: transform 0.3s ease; }
+.sector-panel:hover .sector-panel-img { transform: scale(1.06); filter: saturate(1); }
+.sector-panel:hover::after, .sector-panel:focus-visible::after { transform: scaleX(1); }
+.sector-panel:hover .sector-panel-more { color: var(--gold); }
+.sector-panel:hover .sector-panel-more svg { transform: translateX(4px); }
 
 /* ===== FADE-UP TEXT ===== */
 
@@ -216,7 +220,7 @@
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal-left, .reveal-right, .reveal-scale,
   .rule-grid > .reveal > * { opacity: 1; transform: none; transition: none; }
-  .hero-slide, .chapter-media { animation: none !important; transition: none; transform: none; }
+  .hero-slide { animation: none !important; transition: none; transform: none; }
   .hero-progress .bar > i { animation: none !important; }
   .animate-fade-in-up, .animate-fade-in { animation: none; opacity: 1; }
   html { scroll-behavior: auto; }
