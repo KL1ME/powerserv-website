@@ -12,6 +12,7 @@ const FIRST = YEARS[0];
 const LAST = YEARS[YEARS.length - 1];
 const ABROAD = [...new Set(projects.filter((p) => p.country !== 'Greece').map((p) => p.country))];
 const DETAILED = projects.filter((p) => p.summary);
+const HERO = `${import.meta.env.BASE_URL}assets/hero/energy-substation.jpg`;
 const SECTORS = sectors.filter((s) => projects.some((p) => p.sector === s));
 
 /** Datasheets and register rows shown before "Show all". */
@@ -64,64 +65,58 @@ function Datasheet({ project: p, index }: { project: Project; index: number }) {
       style={{ '--sector': sectorColor[p.sector] } as CSSProperties}
     >
       <header className="datasheet-strip">
-        <span className="tabular-nums">No. {String(index + 1).padStart(2, '0')}</span>
-        <span className="tabular-nums">{p.year}</span>
         <span className="inline-flex items-center gap-2">
           <i className="w-2 h-2 rounded-[2px]" style={{ background: sectorColor[p.sector] }} aria-hidden="true" />
           {p.sector}
         </span>
+        <span className="tabular-nums">{p.year}</span>
       </header>
+      <span className="datasheet-index tabular-nums" aria-hidden="true">
+        {String(index + 1).padStart(2, '0')}
+      </span>
 
-      <div className="datasheet-body">
-        <div className="min-w-0">
-          <h3 id={`sheet-${p.id}`} className="text-[21px] md:text-[25px] leading-[1.25] tracking-[-0.015em] text-[var(--ink)] max-w-[34ch]">
-            {p.title}
-          </h3>
+      <h3 id={`sheet-${p.id}`} className="datasheet-title">
+        {p.title}
+      </h3>
+      <p className="mt-2 text-[14px] text-[var(--ink-3)]">{placeLabel(p)}</p>
 
-          <p className="datasheet-label mt-7">Technical description</p>
-          <p className="text-[16px] leading-[1.75] text-[var(--ink-2)] max-w-[64ch]">{p.summary}</p>
+      <p className="mt-6 text-[15.5px] leading-[1.7] text-[var(--ink-2)]">{p.summary}</p>
 
-          {p.specs.length > 0 && (
-            <ul className="datasheet-figures" aria-label="Key figures">
-              {p.specs.map((s) => (
-                <li key={s}>{s}</li>
+      {p.specs.length > 0 && (
+        <ul className="datasheet-figures" aria-label="Key figures">
+          {p.specs.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+      )}
+
+      <div className="datasheet-foot">
+        <dl className="datasheet-spec">
+          <div>
+            <dt>Scope</dt>
+            <dd>{p.services.join(' · ')}</dd>
+          </div>
+          {p.client && (
+            <div>
+              <dt>Client</dt>
+              <dd>{p.client}</dd>
+            </div>
+          )}
+        </dl>
+
+        {p.disciplines.length > 0 && (
+          <div className="mt-5">
+            <p className="datasheet-label">Disciplines</p>
+            <ul className="discipline-strip" aria-hidden="true">
+              {disciplines.map((d) => (
+                <li key={d} className={has.has(d) ? 'is-on' : undefined} title={d}>
+                  {CODE[d]}
+                </li>
               ))}
             </ul>
-          )}
-        </div>
-
-        <div className="datasheet-side">
-          <dl className="datasheet-spec">
-            <div>
-              <dt>Scope</dt>
-              <dd>{p.services.join(' · ')}</dd>
-            </div>
-            <div>
-              <dt>Location</dt>
-              <dd>{placeLabel(p)}</dd>
-            </div>
-            {p.client && (
-              <div>
-                <dt>Client</dt>
-                <dd>{p.client}</dd>
-              </div>
-            )}
-          </dl>
-
-          {p.disciplines.length > 0 && (
-            <div className="mt-6">
-              <p className="datasheet-label">Disciplines</p>
-              <ul className="discipline-strip" aria-hidden="true">
-                {disciplines.map((d) => (
-                  <li key={d} className={has.has(d) ? 'is-on' : undefined} title={d}>
-                    {CODE[d]}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-[14px] leading-[1.55] text-[var(--ink)]">{p.disciplines.join(' · ')}</p>
-            </div>
-          )}
-        </div>
+            <p className="mt-3 text-[13.5px] leading-[1.55] text-[var(--ink-2)]">{p.disciplines.join(' · ')}</p>
+          </div>
+        )}
       </div>
     </article>
   );
@@ -165,56 +160,56 @@ export default function ProjectsPage() {
 
   return (
     <>
-      {/* ===== Header ===== */}
-      <section className="relative overflow-hidden pt-[104px] md:pt-[120px] pb-16 md:pb-20" aria-labelledby="projects-page-heading">
+      {/* ===== Header: photo, title and figures ===== */}
+      <section className="projects-hero" aria-labelledby="projects-page-heading">
+        <div className="projects-hero-photo" style={{ backgroundImage: `url(${HERO})` }} aria-hidden="true" />
         <div className="projects-hero-grid" aria-hidden="true" />
-        <div className="projects-hero-glow" aria-hidden="true" />
-        <div className="container-wide relative">
+        <div className="container-wide relative w-full">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-[14px] text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors mb-10 md:mb-14"
+            className="inline-flex items-center gap-2 text-[14px] text-[var(--ink-2)] hover:text-[var(--ink)] transition-colors mb-auto"
           >
             <ArrowLeft className="w-4 h-4" strokeWidth={1.6} />
             Back to home
           </Link>
 
-          <div className="grid gap-14 lg:gap-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] items-end">
-            <div>
-              <p className="text-label text-[var(--ink-3)] mb-6">
-                Project register · {FIRST}–{LAST}
-              </p>
-              <h1 id="projects-page-heading" className="text-display mb-8">
-                {projects.length} projects, with the engineering behind them
-              </h1>
-              <p className="text-body-lg text-[var(--ink-2)] max-w-[52ch]">
-                Studies, design, supervision and project management for substations, plants, buildings, networks and
-                landfills. Each datasheet sets out the technical scope, the disciplines involved and the key figures.
-              </p>
-            </div>
-
-            <div>
-              <dl className="hero-figures">
-                <div>
-                  <dt>Technical datasheets</dt>
-                  <dd>{DETAILED.length}</dd>
-                </div>
-                <div>
-                  <dt>Countries abroad</dt>
-                  <dd>{ABROAD.length}</dd>
-                </div>
-                <div>
-                  <dt>Projects in {LAST}</dt>
-                  <dd>{projects.filter((p) => p.year === LAST).length}</dd>
-                </div>
-              </dl>
-            </div>
+          <div className="mt-16">
+            <p className="text-label text-[var(--ink-2)] mb-6">
+              Project register · {FIRST}–{LAST}
+            </p>
+            <h1 id="projects-page-heading" className="text-display max-w-[15ch] mb-8">
+              {projects.length} projects, with the engineering behind them
+            </h1>
+            <p className="text-body-lg text-[var(--ink-2)] max-w-[52ch]">
+              Studies, design, supervision and project management for substations, plants, buildings, networks and
+              landfills. Each datasheet sets out the technical scope, the disciplines involved and the key figures.
+            </p>
           </div>
 
-          <div className="mt-16 md:mt-20">
-            <p className="text-[13px] text-[var(--ink-3)] mb-4">By sector · select one to filter</p>
-            <SectorTiles projects={projects} selected={sector} onSelect={setSector} />
-          </div>
+          <dl className="hero-figures hero-figures-4 mt-14 md:mt-20">
+            <div>
+              <dt>Projects</dt>
+              <dd>{projects.length}</dd>
+            </div>
+            <div>
+              <dt>Technical datasheets</dt>
+              <dd>{DETAILED.length}</dd>
+            </div>
+            <div>
+              <dt>Countries abroad</dt>
+              <dd>{ABROAD.length}</dd>
+            </div>
+            <div>
+              <dt>Projects in {LAST}</dt>
+              <dd>{projects.filter((p) => p.year === LAST).length}</dd>
+            </div>
+          </dl>
         </div>
+      </section>
+
+      <section className="container-wide pt-16 md:pt-20 pb-16 md:pb-20" aria-label="Filter by sector">
+        <p className="text-[13px] text-[var(--ink-3)] mb-4">By sector · select one to filter</p>
+        <SectorTiles projects={projects} selected={sector} onSelect={setSector} />
       </section>
 
       {/* ===== Filters ===== */}
