@@ -1,12 +1,11 @@
 import { useMemo, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, Search, X } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import SectorBar from '@/components/sections/SectorBar';
+import { ArrowLeft, Search, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import SectorTiles from '@/components/sections/SectorTiles';
 import { projects } from '@/data/projects';
 import { disciplines, type Discipline, type Project } from '@/data/projectTypes';
 import { sectorColor, sectors, type Sector } from '@/data/sectors';
 import { placeLabel, plural } from '@/lib/projectPlaces';
-import { scrollToHomeSection } from '@/lib/sectionNavigation';
 
 const YEARS = [...new Set(projects.map((p) => p.year))].sort((a, b) => a - b);
 const FIRST = YEARS[0];
@@ -129,11 +128,13 @@ function Datasheet({ project: p, index }: { project: Project; index: number }) {
 }
 
 export default function ProjectsPage() {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const [params] = useSearchParams();
 
   const [query, setQuery] = useState('');
-  const [sector, setSector] = useState<Sector | null>(null);
+  const [sector, setSector] = useState<Sector | null>(() => {
+    const s = params.get('sector');
+    return sectors.find((x) => x === s) ?? null;
+  });
   const [discipline, setDiscipline] = useState<Discipline | null>(null);
   const [allSheets, setAllSheets] = useState(false);
   const [allRows, setAllRows] = useState(false);
@@ -192,7 +193,7 @@ export default function ProjectsPage() {
             </div>
 
             <div>
-              <dl className="hero-figures mb-10">
+              <dl className="hero-figures">
                 <div>
                   <dt>Technical datasheets</dt>
                   <dd>{DETAILED.length}</dd>
@@ -206,9 +207,12 @@ export default function ProjectsPage() {
                   <dd>{projects.filter((p) => p.year === LAST).length}</dd>
                 </div>
               </dl>
-              <p className="text-[13px] text-[var(--ink-3)] mb-4">By sector · select one to filter</p>
-              <SectorBar projects={projects} selected={sector} onSelect={setSector} />
             </div>
+          </div>
+
+          <div className="mt-16 md:mt-20">
+            <p className="text-[13px] text-[var(--ink-3)] mb-4">By sector · select one to filter</p>
+            <SectorTiles projects={projects} selected={sector} onSelect={setSector} />
           </div>
         </div>
       </section>
@@ -352,23 +356,6 @@ export default function ProjectsPage() {
             )}
           </section>
         )}
-
-        <div className="mt-24 border-t border-[var(--rule)] pt-12 grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] items-end">
-          <div>
-            <h2 className="text-h2 mb-4 max-w-[18ch]">Need a reference for your project?</h2>
-            <p className="text-body-lg text-[var(--ink-2)] max-w-[48ch]">
-              We can share details and contacts where our clients allow it.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => scrollToHomeSection('contact', location.pathname, navigate)}
-            className="btn btn-lg btn-primary justify-self-start"
-          >
-            Ask for references
-            <ArrowRight className="w-4 h-4" strokeWidth={1.6} />
-          </button>
-        </div>
       </div>
     </>
   );

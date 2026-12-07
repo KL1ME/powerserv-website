@@ -6,7 +6,6 @@ import Hero from './components/sections/Hero';
 import Sectors from './components/sections/Sectors';
 import About from './components/sections/About';
 import Projects from './components/sections/Projects';
-import CTA from './components/sections/CTA';
 import Footer from './components/sections/Footer';
 import Team from './components/sections/Team';
 import ProjectsPage from './pages/ProjectsPage';
@@ -18,7 +17,6 @@ function HomePage() {
       <Sectors />
       <About />
       <Projects />
-      <CTA />
     </>
   );
 }

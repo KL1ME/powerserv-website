@@ -1,7 +1,9 @@
+import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { projects as register } from '@/data/projects';
-import SectorBar from './SectorBar';
+import SectorTiles from './SectorTiles';
+import { sectorColor, type Sector } from '@/data/sectors';
 
 const abroad = register.filter((p) => p.country !== 'Greece');
 const countriesAbroad = [...new Set(abroad.map((p) => p.country))];
@@ -10,7 +12,7 @@ type Project = {
   title: string;
   location: string;
   year: string;
-  sector: string;
+  sector: Sector;
   scope: string;
   /** Shown only where the contract allows naming the client. */
   client?: string;
@@ -63,7 +65,7 @@ const projects: Project[] = [
     title: 'Island residences and guest houses',
     location: 'Paros, Antiparos & Patmos',
     year: '2025–2026',
-    sector: 'Residential',
+    sector: 'Buildings',
     scope:
       'MEP preliminary designs for eleven residences: water and drainage, heating, cooling and ventilation, lighting and power, active fire protection and energy performance (KENAK).',
     client: 'STUDIO 265',
@@ -85,7 +87,7 @@ export default function Projects() {
         <p className="text-label text-[var(--ink-3)] mb-6 reveal">Projects</p>
         <div className="flex flex-wrap items-end justify-between gap-8 mb-14 md:mb-20">
           <h2 id="projects-heading" className="text-h1 max-w-[16ch] reveal">
-            Selected work, in Greece and abroad
+            Engineering work, in Greece and abroad
           </h2>
           <Link to="/projects" className="reveal btn btn-sm btn-outline-dark">
             Explore all {register.length} projects
@@ -93,39 +95,45 @@ export default function Projects() {
           </Link>
         </div>
 
-        <div className="grid gap-10 lg:gap-20 lg:grid-cols-2 items-end mb-20 md:mb-28">
-          <div className="reveal">
-            <p className="text-display mb-3">{register.length}</p>
-            <p className="text-body-lg text-[var(--ink-2)] max-w-[40ch]">
-              projects since {Math.min(...register.map((p) => p.year))}: {register.length - abroad.length} in Greece and{' '}
-              {abroad.length} abroad, in {countriesAbroad.join(', ').replace(/, ([^,]*)$/, ' and $1')}.
-            </p>
-          </div>
-          <div className="reveal">
-            <p className="text-[13px] text-[var(--ink-3)] mb-4">By sector</p>
-            <SectorBar projects={register} />
-          </div>
+        <div className="grid gap-8 lg:gap-20 lg:grid-cols-[auto_minmax(0,1fr)] items-end mb-10 md:mb-12">
+          <p className="text-display reveal">{register.length}</p>
+          <p className="text-body-lg text-[var(--ink-2)] max-w-[52ch] reveal lg:pb-3">
+            projects since {Math.min(...register.map((p) => p.year))}: {register.length - abroad.length} in Greece and{' '}
+            {abroad.length} abroad, in {countriesAbroad.join(', ').replace(/, ([^,]*)$/, ' and $1')}.
+          </p>
+        </div>
+        <div className="reveal mb-24 md:mb-32">
+          <SectorTiles projects={register} linkTo={(s) => `/projects?sector=${s}`} />
         </div>
 
-        <p className="text-label text-[var(--ink-3)] mb-6">Selected work</p>
-        <ol className="border-b border-[var(--rule)]">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 mb-8">
+          <h3 className="text-h2">Selected work</h3>
+          <Link to="/projects" className="text-link text-[15px] text-[var(--ink-2)] hover:text-[var(--ink)]">
+            All technical datasheets
+          </Link>
+        </div>
+        <ol className="work-cards">
           {projects.map((project) => (
             <li
               key={project.title}
-              className="reveal group grid gap-x-8 gap-y-2 py-7 md:py-8 border-t border-[var(--rule)] md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_7rem_5.5rem]"
+              className="work-card reveal"
+              style={{ '--sector': sectorColor[project.sector] } as CSSProperties}
             >
-              <div>
-                <h3 className="text-[19px] md:text-[21px] font-normal tracking-[-0.01em] text-[var(--ink)] mb-2">
-                  {project.title}
-                </h3>
-                <p className="text-[14px] text-[var(--ink-3)] max-w-[58ch] group-hover:text-[var(--ink-2)] transition-colors duration-300">
-                  {project.scope}
-                  {project.client && <> With {project.client}.</>}
+              <p className="work-card-meta">
+                <span className="inline-flex items-center gap-2">
+                  <i style={{ background: sectorColor[project.sector] }} aria-hidden="true" />
+                  {project.sector}
+                </span>
+                <span className="tabular-nums">{project.year}</span>
+              </p>
+              <h4 className="text-[20px] md:text-[22px] leading-[1.3] tracking-[-0.01em] text-[var(--ink)] mb-2">{project.title}</h4>
+              <p className="text-[14px] text-[var(--ink-3)] mb-5">{project.location}</p>
+              <p className="text-[15px] leading-[1.65] text-[var(--ink-2)]">{project.scope}</p>
+              {project.client && (
+                <p className="mt-auto pt-6 text-[13px] text-[var(--ink-3)]">
+                  Client <span className="text-[var(--ink-2)] ml-2">{project.client}</span>
                 </p>
-              </div>
-              <p className="text-[15px] text-[var(--ink-2)] md:pt-1">{project.location}</p>
-              <p className="text-[15px] text-[var(--ink-3)] md:pt-1">{project.sector}</p>
-              <p className="text-[15px] text-[var(--ink-3)] md:pt-1 md:text-right tabular-nums">{project.year}</p>
+              )}
             </li>
           ))}
         </ol>
