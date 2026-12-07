@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Search, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import HeroCarousel from '@/components/sections/HeroCarousel';
 import ProjectCard from '@/components/sections/ProjectCard';
 import SectorTiles from '@/components/sections/SectorTiles';
 import { projects } from '@/data/projects';
@@ -13,7 +14,6 @@ const YEARS = [...new Set(projects.map((p) => p.year))].sort((a, b) => a - b);
 const FIRST = YEARS[0];
 const LAST = YEARS[YEARS.length - 1];
 const ABROAD = [...new Set(projects.filter((p) => p.country !== 'Greece').map((p) => p.country))];
-const HERO = `${import.meta.env.BASE_URL}assets/hero/energy-substation.jpg`;
 const SECTORS = sectors.filter((s) => projects.some((p) => p.sector === s));
 
 /** Project cards and register rows shown before "Show all". */
@@ -85,7 +85,7 @@ export default function ProjectsPage() {
     <>
       {/* ===== Header: photo, title and figures ===== */}
       <section className="projects-hero" aria-labelledby="projects-page-heading">
-        <div className="projects-hero-photo" style={{ backgroundImage: `url(${HERO})` }} aria-hidden="true" />
+        <HeroCarousel />
         <div className="container-wide relative w-full">
           <Link
             to="/"
