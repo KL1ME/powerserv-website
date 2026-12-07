@@ -163,7 +163,6 @@ export default function ProjectsPage() {
       {/* ===== Header: photo, title and figures ===== */}
       <section className="projects-hero" aria-labelledby="projects-page-heading">
         <div className="projects-hero-photo" style={{ backgroundImage: `url(${HERO})` }} aria-hidden="true" />
-        <div className="projects-hero-grid" aria-hidden="true" />
         <div className="container-wide relative w-full">
           <Link
             to="/"

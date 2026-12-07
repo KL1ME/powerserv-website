@@ -4,7 +4,7 @@ export type Sector = (typeof sectors)[number];
 
 /**
  * One colour per sector, used by the charts and list markers.
- * Dark-mode categorical steps, in this order, validated against #05080D
+ * Dark-mode categorical steps, in this order, validated against #05080D, checked by eye on the navy #0A1E32
  * (lightness band, chroma, adjacent CVD ΔE ≥ 12.8, contrast ≥ 3:1).
  * Map dots do not use these: a dot is a place, not a sector.
  */

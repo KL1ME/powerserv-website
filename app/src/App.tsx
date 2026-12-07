@@ -26,8 +26,6 @@ function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    // The projects register uses the brand navy instead of near-black.
-    document.documentElement.classList.toggle('theme-navy', pathname === '/projects');
   }, [pathname]);
 
   useEffect(() => {

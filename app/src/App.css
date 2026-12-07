@@ -133,8 +133,8 @@
 .hero-media::after {
   content: ''; position: absolute; inset: 0; z-index: 2;
   background:
-    linear-gradient(180deg, rgba(5, 8, 13, 0.55) 0%, rgba(5, 8, 13, 0.2) 35%, rgba(5, 8, 13, 0.7) 72%, var(--paper) 100%),
-    linear-gradient(90deg, rgba(5, 8, 13, 0.8) 0%, rgba(5, 8, 13, 0.45) 35%, rgba(5, 8, 13, 0) 65%);
+    linear-gradient(180deg, rgba(10, 30, 50, 0.55) 0%, rgba(10, 30, 50, 0.2) 35%, rgba(10, 30, 50, 0.7) 72%, var(--paper) 100%),
+    linear-gradient(90deg, rgba(10, 30, 50, 0.8) 0%, rgba(10, 30, 50, 0.45) 35%, rgba(10, 30, 50, 0) 65%);
 }
 
 /* Slideshow: the incoming slide fades in above the outgoing one, and each
@@ -192,8 +192,8 @@
 .chapters-stage::after {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    linear-gradient(180deg, var(--paper) 0%, rgba(5, 8, 13, 0.2) 22%, rgba(5, 8, 13, 0.5) 62%, var(--paper) 100%),
-    linear-gradient(90deg, rgba(5, 8, 13, 0.92) 0%, rgba(5, 8, 13, 0.7) 35%, rgba(5, 8, 13, 0.1) 70%);
+    linear-gradient(180deg, var(--paper) 0%, rgba(10, 30, 50, 0.2) 22%, rgba(10, 30, 50, 0.5) 62%, var(--paper) 100%),
+    linear-gradient(90deg, rgba(10, 30, 50, 0.92) 0%, rgba(10, 30, 50, 0.7) 35%, rgba(10, 30, 50, 0.1) 70%);
 }
 .chapter-list button {
   display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; width: 100%;
@@ -227,28 +227,6 @@
 }
 
 /* ===== PROJECTS PAGE ===== */
-
-/* Brand navy for the project register: same tokens, bluer values. */
-html.theme-navy {
-  --paper: #0A1E32;
-  --paper-2: #0F2942;
-  --paper-3: #163450;
-  --ink-2: #AFBCCD;
-  --ink-3: #8193A9;
-  --rule: rgba(160, 195, 235, 0.2);
-  --rule-soft: rgba(160, 195, 235, 0.11);
-}
-
-/* A faint drawing grid behind the page header, fading out towards the edges. */
-.projects-hero-grid {
-  position: absolute; inset: 0; pointer-events: none;
-  background-image:
-    linear-gradient(rgba(160, 195, 235, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(160, 195, 235, 0.07) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 70% 40%, #000 20%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 80% at 70% 40%, #000 20%, transparent 75%);
-}
 
 /* Page header: a dimmed photo under navy, content at the bottom. */
 .projects-hero { position: relative; overflow: hidden; display: flex; min-height: min(94vh, 920px); padding: 104px 0 56px; }
@@ -423,7 +401,7 @@ html.theme-navy {
   font-size: 10.5px; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-3);
   border: 1px solid var(--rule-soft); opacity: 0.55;
 }
-.discipline-strip li.is-on { opacity: 1; color: #05080D; background: #E8A838; border-color: #E8A838; }
+.discipline-strip li.is-on { opacity: 1; color: var(--paper); background: #E8A838; border-color: #E8A838; }
 
 /* The rest of the register: a plain table, stacked on phones. */
 .register-table { width: 100%; border-collapse: collapse; font-size: 15px; }
