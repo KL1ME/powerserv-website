@@ -1,493 +1,134 @@
-import { useState, type CSSProperties } from 'react';
-import { CalendarDays, CheckCircle, ClipboardList, MapPin } from 'lucide-react';
-import { greeceMapPaths, greeceMapPoints, greeceMapViewBox } from '../../data/greeceMapPaths';
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { projects as register } from '@/data/projects';
+import SectorBar from './SectorBar';
 
-const base = import.meta.env.BASE_URL;
-
-type Sector = 'Building' | 'Energy' | 'Environmental' | 'Industrial' | 'Infrastructure';
+const abroad = register.filter((p) => p.country !== 'Greece');
+const countriesAbroad = [...new Set(abroad.map((p) => p.country))];
 
 type Project = {
-  client: string;
-  quarter: 'Q1 2026' | 'Q2 2026';
-  year: '2026';
-  status: 'Active';
-  sector: Sector;
+  title: string;
+  location: string;
+  year: string;
+  sector: string;
   scope: string;
+  /** Shown only where the contract allows naming the client. */
+  client?: string;
 };
 
-type ActiveLocation = {
-  name: string;
-  region: string;
-  projects: number;
-  lon: number;
-  lat: number;
-};
-
-const sectorImages: Record<Sector, string> = {
-  Building: `${base}assets/projects/project-building.jpg`,
-  Energy: `${base}assets/projects/project-energy.jpg`,
-  Environmental: `${base}assets/projects/project-environmental.jpg`,
-  Industrial: `${base}assets/projects/project-industrial.jpg`,
-  Infrastructure: `${base}assets/projects/project-infrastructure.jpg`,
-};
-
+/*
+ * Selected projects from the POWERSERV project register (01/12/2026).
+ * Only projects whose contracts permit a public reference, or contain no
+ * confidentiality or publicity clause, are listed. Texts describe the
+ * contracted scope, not completion. Projects that need the client's written
+ * consent (e.g. B020 / SALFO, Olympic Square / The Ellinikon) are left out.
+ */
 const projects: Project[] = [
   {
-    client: 'STUDIO 265 IKE',
-    quarter: 'Q1 2026',
+    title: 'Cumnija wastewater treatment plant upgrade',
+    location: 'Malta',
     year: '2026',
-    status: 'Active',
-    sector: 'Building',
-    scope: 'Architectural study revision for three ground-floor residences with guest houses in Marpissa, Paros.',
+    sector: 'Environment',
+    scope:
+      'Electrical detailed design: cable routing, earthing and lightning protection, lighting and power, calculations and construction drawings, with technical support during construction.',
+    client: 'Mesogeios International S.A.',
   },
   {
-    client: 'STUDIO 266 IKE',
-    quarter: 'Q1 2026',
+    title: 'Recycling facility and engineered landfill',
+    location: 'Blantyre, Malawi',
     year: '2026',
-    status: 'Active',
-    sector: 'Building',
-    scope: 'Ground-floor residence with basement and swimming pool in Glyfa, Antiparos.',
+    sector: 'Environment',
+    scope:
+      'MEP design covering power distribution and MV networks, lighting, earthing, communications and surveillance, building services, fire protection, and dust and odour control.',
+    client: 'I. Frantzis & Associates',
   },
   {
-    client: 'FARAN S.A.',
-    quarter: 'Q1 2026',
+    title: 'Office building refurbishment',
+    // The register flags the building's name and address as unconfirmed.
+    location: 'Greece',
     year: '2026',
-    status: 'Active',
-    sector: 'Industrial',
-    scope: 'Specialized supervision services for a new injectable medicines production unit in the Tripoli Industrial Area.',
+    sector: 'Buildings',
+    scope:
+      'Management of the mechanical installations for an eight-storey office building with four basements: site coordination, design compliance checks and schedule tracking.',
   },
   {
-    client: 'I. Frantzis & Associates Ltd.',
-    quarter: 'Q1 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Environmental',
-    scope: 'Consultancy services for detailed designs and construction supervision of a solid waste recycling facility and engineered landfill.',
+    title: 'Conversion of a building into offices',
+    location: 'Nea Ionia, Athens',
+    year: '2025',
+    sector: 'Buildings',
+    scope:
+      'Mechanical engineering management for a five-storey building: coordination of installations, budget and schedule support, and review of documents, materials and crews.',
   },
   {
-    client: 'Private Client',
-    quarter: 'Q1 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Building',
-    scope: 'Seven-storey residential building with pilotis and basement in Kallithea.',
+    title: 'Island residences and guest houses',
+    location: 'Paros, Antiparos & Patmos',
+    year: '2025–2026',
+    sector: 'Residential',
+    scope:
+      'MEP preliminary designs for eleven residences: water and drainage, heating, cooling and ventilation, lighting and power, active fire protection and energy performance (KENAK).',
+    client: 'STUDIO 265',
   },
   {
-    client: 'STUDIO 265 IKE',
-    quarter: 'Q1 2026',
+    title: 'MEP studies and supervision',
+    location: 'Lagoudi, South Pelion',
     year: '2026',
-    status: 'Active',
-    sector: 'Building',
-    scope: 'Permit revision and completion approval support for a residence in Patmos.',
-  },
-  {
-    client: 'Private Client',
-    quarter: 'Q1 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Building',
-    scope: 'Seven-storey residential building with pilotis and basement in Kallithea.',
-  },
-  {
-    client: 'Manos Georgios Energiaki & Co.',
-    quarter: 'Q1 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Energy',
-    scope: 'Electromechanical studies for grid facilities, substations, BESS infrastructure, and pumping station systems.',
-  },
-  {
-    client: 'I. Frantzis & Associates Ltd.',
-    quarter: 'Q1 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Environmental',
-    scope: 'Consulting support for operating approval files for landfill activities in Nisyros, Symi, and Karpathos.',
-  },
-  {
-    client: 'PROMETHAN S.A.',
-    quarter: 'Q1 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Energy',
-    scope: 'Detailed engineering, procurement, and construction support for the Veria permanent metering/regulating station.',
-  },
-  {
-    client: 'WATT S.A.',
-    quarter: 'Q1 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Building',
-    scope: 'Electromechanical studies for a hotel complex in Paros, Cyclades.',
-  },
-  {
-    client: 'Mallionta S.A.',
-    quarter: 'Q2 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Infrastructure',
-    scope: 'Study, construction, maintenance, and upgrade of a seawater cooling pumping station and intake networks in Chios.',
-  },
-  {
-    client: 'SALFO & Associates S.A.',
-    quarter: 'Q2 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Infrastructure',
-    scope: 'Complete design package and tender-stage technical support for the Athens Airport Ramp Services Station Building B020 floor addition.',
-  },
-  {
-    client: 'STUDIO 265 IKE',
-    quarter: 'Q2 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Building',
-    scope: 'Architectural study revision for three new residences with upper floor, basement, and swimming pools in Paros.',
-  },
-  {
-    client: 'STUDIO 265 IKE',
-    quarter: 'Q2 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Building',
-    scope: 'New ground-floor residence with two guest houses and one cave guest house in Marpissa, Paros.',
-  },
-  {
-    client: 'Kasioumis Nikos & Co.',
-    quarter: 'Q2 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Industrial',
-    scope: 'Legalization of ready-mix concrete production facilities and addition of a 999 kW biogas production unit.',
-  },
-  {
-    client: 'Manos Georgios Energiaki & Co.',
-    quarter: 'Q2 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Energy',
-    scope: 'Low-voltage selectivity studies for 150/20/33 kV substations.',
-  },
-  {
-    client: 'Azaroglou Bros. L.P.',
-    quarter: 'Q2 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Energy',
-    scope: 'LPG installation study for an existing underground LPG tank.',
-  },
-  {
-    client: 'STUDIO 265 IKE',
-    quarter: 'Q2 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Building',
-    scope: 'Architectural study revision for a new ground-floor residence with three guest houses in Paros.',
-  },
-  {
-    client: 'STUDIO 265 IKE',
-    quarter: 'Q2 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Building',
-    scope: 'Two new ground-floor residences with guest houses in Patmos.',
-  },
-  {
-    client: 'Hellenic Cables',
-    quarter: 'Q2 2026',
-    year: '2026',
-    status: 'Active',
-    sector: 'Industrial',
-    scope: 'Ventilation installation study for the Hellenic Cables factory in Eleonas.',
+    sector: 'Buildings',
+    scope: 'MEP studies and supervision supporting the building permit of a private development.',
+    client: 'Pelion Developments S.A.',
   },
 ];
-
-const filters = ['Active Now', 'Q1 2026', 'Q2 2026'];
-
-const workStats = [
-  { value: '21', label: 'active projects' },
-  { value: '2', label: 'quarters listed' },
-  { value: '2026', label: 'current year' },
-];
-
-const activeLocations: ActiveLocation[] = [
-  { name: 'Paros & Antiparos', region: 'Cyclades', projects: 6, lon: 25.15, lat: 37.08 },
-  { name: 'Athens / Attica', region: 'Kallithea, Spata, Airport, Eleonas', projects: 4, lon: 23.73, lat: 37.98 },
-  { name: 'South Aegean islands', region: 'Nisyros, Symi, Karpathos', projects: 3, lon: 27.4, lat: 36.2 },
-  { name: 'Patmos', region: 'Dodecanese', projects: 2, lon: 26.55, lat: 37.31 },
-  { name: 'Tripoli', region: 'Peloponnese', projects: 1, lon: 22.37, lat: 37.51 },
-  { name: 'Chios', region: 'North Aegean', projects: 1, lon: 26.14, lat: 38.37 },
-  { name: 'Veroia', region: 'Central Macedonia', projects: 1, lon: 22.2, lat: 40.52 },
-  { name: 'Kozani', region: 'Western Macedonia', projects: 1, lon: 21.79, lat: 40.3 },
-  { name: 'Domokos', region: 'Central Greece', projects: 1, lon: 22.3, lat: 39.13 },
-  { name: 'Oinofyta', region: 'Boeotia', projects: 1, lon: 23.64, lat: 38.31 },
-];
-
-const mappedProjectReferences = activeLocations.reduce((total, location) => total + location.projects, 0);
-
-const projectedActiveLocations = activeLocations.map((location) => ({
-  ...location,
-  ...greeceMapPoints[location.name as keyof typeof greeceMapPoints],
-}));
-
-const mapCssVars = {
-  '--map-sea': '#EEF4F7',
-  '--map-land': '#FFFFFF',
-  '--map-stroke': '#0B2341',
-  '--marker': '#16A34A',
-  '--marker-ring': '#FFFFFF',
-} as CSSProperties;
 
 export default function Projects() {
-  const [activeFilter, setActiveFilter] = useState('Active Now');
-
-  const filteredProjects =
-    activeFilter === 'Active Now'
-      ? projects
-      : projects.filter((project) => project.quarter === activeFilter);
-
-  const quarterGroups = Object.entries(
-    filteredProjects.reduce<Record<string, Project[]>>((groups, project) => {
-      groups[project.quarter] = [...(groups[project.quarter] ?? []), project];
-      return groups;
-    }, {})
-  );
-
   return (
-    <section id="projects" className="section-padding bg-[var(--gray-50)] overflow-hidden" aria-labelledby="projects-heading">
+    <section id="projects" className="pb-28 md:pb-40" aria-labelledby="projects-heading">
       <div className="container-wide">
-        <div className="grid lg:grid-cols-[1fr_360px] gap-8 lg:gap-12 items-end mb-12">
-          <div className="reveal max-w-3xl">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="section-divider" />
-              <span className="text-overline text-[var(--teal)]">Projects by Year</span>
-            </div>
-            <h2 id="projects-heading" className="text-h2 text-[var(--navy)] mb-4">
-              Active 2026 Engineering Projects
-            </h2>
-            <p className="text-body text-[var(--text-secondary)] max-w-2xl">
-              Current PowerServ work for 2026, organized by quarter and covering building, energy, environmental, industrial, and infrastructure scopes.
+        <p className="text-label text-[var(--ink-3)] mb-6 reveal">Projects</p>
+        <div className="flex flex-wrap items-end justify-between gap-8 mb-14 md:mb-20">
+          <h2 id="projects-heading" className="text-h1 max-w-[16ch] reveal">
+            Selected work, in Greece and abroad
+          </h2>
+          <Link to="/projects" className="reveal btn btn-sm btn-outline-dark">
+            Explore all {register.length} projects
+            <ArrowRight className="w-4 h-4" strokeWidth={1.6} />
+          </Link>
+        </div>
+
+        <div className="grid gap-10 lg:gap-20 lg:grid-cols-2 items-end mb-20 md:mb-28">
+          <div className="reveal">
+            <p className="text-display mb-3">{register.length}</p>
+            <p className="text-body-lg text-[var(--ink-2)] max-w-[40ch]">
+              projects since {Math.min(...register.map((p) => p.year))}: {register.length - abroad.length} in Greece and{' '}
+              {abroad.length} abroad, in {countriesAbroad.join(', ').replace(/, ([^,]*)$/, ' and $1')}.
             </p>
           </div>
-
-          <div className="reveal grid grid-cols-3 border border-[var(--gray-200)] bg-white rounded-lg overflow-hidden">
-            {workStats.map((stat) => (
-              <div key={stat.label} className="p-4 border-r last:border-r-0 border-[var(--gray-100)]">
-                <div className="text-xl font-extrabold text-[var(--navy)] tracking-[-0.02em]">{stat.value}</div>
-                <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--gray-400)] leading-snug">
-                  {stat.label}
-                </div>
-              </div>
-            ))}
+          <div className="reveal">
+            <p className="text-[13px] text-[var(--ink-3)] mb-4">By sector</p>
+            <SectorBar projects={register} />
           </div>
         </div>
 
-        <div className="reveal flex flex-wrap gap-2 mb-10" aria-label="Project timeline filters">
-          {filters.map((filter) => (
-            <button
-              key={filter}
-              onClick={() => setActiveFilter(filter)}
-              className={`px-4 py-2 rounded-md text-[13px] font-semibold transition-all duration-300 ${
-                activeFilter === filter
-                  ? 'bg-[var(--navy)] text-white shadow-sm'
-                  : 'bg-white text-[var(--gray-500)] hover:text-[var(--navy)] border border-[var(--gray-200)]'
-              }`}
-              aria-pressed={activeFilter === filter}
+        <p className="text-label text-[var(--ink-3)] mb-6">Selected work</p>
+        <ol className="border-b border-[var(--rule)]">
+          {projects.map((project) => (
+            <li
+              key={project.title}
+              className="reveal group grid gap-x-8 gap-y-2 py-7 md:py-8 border-t border-[var(--rule)] md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_7rem_5.5rem]"
             >
-              {filter}
-            </button>
-          ))}
-        </div>
-
-        <div className="mb-12 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="reveal overflow-hidden rounded-lg border border-[var(--gray-200)] bg-white">
-            <div className="flex flex-col gap-3 border-b border-[var(--gray-100)] p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--teal)]">
-                  <MapPin className="h-4 w-4" />
-                  Active Footprint
-                </div>
-                <h3 className="mt-2 text-[22px] font-extrabold leading-tight text-[var(--navy)]">
-                  Live 2026 locations across Greece
+                <h3 className="text-[19px] md:text-[21px] font-normal tracking-[-0.01em] text-[var(--ink)] mb-2">
+                  {project.title}
                 </h3>
+                <p className="text-[14px] text-[var(--ink-3)] max-w-[58ch] group-hover:text-[var(--ink-2)] transition-colors duration-300">
+                  {project.scope}
+                  {project.client && <> With {project.client}.</>}
+                </p>
               </div>
-              <div className="grid grid-cols-2 gap-3 text-right sm:min-w-[210px]">
-                <div>
-                  <div className="text-2xl font-extrabold text-[var(--navy)]">{activeLocations.length}</div>
-                  <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--gray-400)]">
-                    mapped areas
-                  </div>
-                </div>
-                <div>
-                  <div className="text-2xl font-extrabold text-[var(--navy)]">{mappedProjectReferences}</div>
-                  <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--gray-400)]">
-                    project refs
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative h-[380px] bg-[var(--map-sea)] md:h-[470px]" style={mapCssVars}>
-              <svg
-                viewBox={greeceMapViewBox}
-                role="img"
-                aria-label="Active 2026 project locations across Greece"
-                className="absolute inset-0 h-full w-full"
-                preserveAspectRatio="xMidYMid meet"
-                shapeRendering="geometricPrecision"
-              >
-                <rect width="100%" height="100%" fill="var(--map-sea)" />
-                <g
-                  fill="var(--map-land)"
-                  stroke="var(--map-stroke)"
-                  strokeLinejoin="round"
-                  strokeWidth="1.1"
-                  strokeOpacity="0.9"
-                  vectorEffect="non-scaling-stroke"
-                >
-                  {greeceMapPaths.map((path) => (
-                    <path key={path} d={path} fillRule="evenodd" clipRule="evenodd" />
-                  ))}
-                </g>
-                <g>
-                  {projectedActiveLocations.map((location) => {
-                    return (
-                      <g key={location.name} data-map-marker="true" transform={`translate(${location.x} ${location.y})`}>
-                        <circle r="5.75" fill="none" stroke="var(--map-stroke)" strokeWidth="0.8" strokeOpacity="0.55" vectorEffect="non-scaling-stroke" />
-                        <circle r="5.45" fill="var(--marker-ring)" />
-                        <circle r="3.55" fill="var(--marker)" />
-                      </g>
-                    );
-                  })}
-                </g>
-              </svg>
-            </div>
-          </div>
-
-          <aside className="reveal rounded-lg border border-[var(--gray-200)] bg-white p-5 md:p-6">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--navy)] text-white">
-                <MapPin className="h-4 w-4" />
-              </div>
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--teal)]">
-                  Location layer
-                </div>
-                <h3 className="mt-1 text-[19px] font-extrabold leading-tight text-[var(--navy)]">
-                  Green dots show active work now
-                </h3>
-              </div>
-            </div>
-
-            <p className="mt-4 text-body-sm text-[var(--text-secondary)]">
-              Grouped from identifiable location mentions in the active 2026 register. Multi-site briefs are shown as one regional marker.
-            </p>
-
-            <ul className="mt-5 space-y-3">
-              {activeLocations.map((location) => (
-                <li key={location.name} className="flex items-start justify-between gap-4 border-b border-[var(--gray-100)] pb-3 last:border-b-0 last:pb-0">
-                  <div className="flex min-w-0 items-start gap-3">
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#16A34A] ring-2 ring-white shadow-[0_0_0_1px_rgba(11,35,65,0.35)]" />
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-bold leading-snug text-[var(--navy)]">{location.name}</div>
-                      <div className="mt-0.5 text-[12px] leading-snug text-[var(--gray-400)]">{location.region}</div>
-                    </div>
-                  </div>
-                  <div className="shrink-0 rounded-md bg-[var(--gray-50)] px-2.5 py-1 text-[11px] font-bold text-[var(--navy)]">
-                    {location.projects}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        </div>
-
-        <div className="space-y-12">
-          {quarterGroups.map(([quarter, quarterProjects]) => (
-            <div key={quarter}>
-              <div className="reveal mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--navy)] text-white">
-                    <CalendarDays className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--teal)]">
-                      Active in {quarterProjects[0]?.year}
-                    </div>
-                    <h3 className="text-2xl font-extrabold tracking-[-0.02em] text-[var(--navy)]">{quarter}</h3>
-                  </div>
-                </div>
-                <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--gray-400)]">
-                  {quarterProjects.length} {quarterProjects.length === 1 ? 'project' : 'projects'}
-                </div>
-              </div>
-
-              <div className="grid lg:grid-cols-2 gap-4">
-                {quarterProjects.map((project, i) => (
-                  <article
-                    key={`${project.quarter}-${i}-${project.client}`}
-                    className={`reveal delay-${(i % 3 + 1) * 100} project-card group overflow-hidden bg-white rounded-lg border border-[var(--gray-100)]`}
-                  >
-                    <div className="relative h-36 overflow-hidden bg-[var(--navy)]">
-                      <img
-                        src={sectorImages[project.sector]}
-                        alt={`${project.sector} engineering reference`}
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[var(--navy)]/70 via-[var(--navy)]/15 to-transparent" />
-                      <div className="absolute left-4 top-4 rounded bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--navy)]">
-                        {project.sector}
-                      </div>
-                      <div className="absolute right-4 top-4 rounded bg-[var(--teal)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white">
-                        {project.status}
-                      </div>
-                    </div>
-
-                    <div className="p-5">
-                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                        <div>
-                          <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--teal)]">
-                            {project.quarter}
-                          </div>
-                          <h4 className="text-[17px] font-bold leading-tight text-[var(--navy)]">
-                            {project.client}
-                          </h4>
-                        </div>
-                      </div>
-
-                      <p className="mt-4 text-body-sm text-[var(--text-secondary)]">
-                        {project.scope}
-                      </p>
-
-                      <div className="mt-5 flex items-center justify-between gap-4 border-t border-[var(--gray-100)] pt-4">
-                        <div className="flex items-center gap-2 text-[12px] font-semibold text-[var(--navy)]">
-                          <CheckCircle className="h-4 w-4 text-[var(--teal)]" />
-                          Currently active
-                        </div>
-                        <ClipboardList className="h-4 w-4 text-[var(--gray-300)]" />
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
+              <p className="text-[15px] text-[var(--ink-2)] md:pt-1">{project.location}</p>
+              <p className="text-[15px] text-[var(--ink-3)] md:pt-1">{project.sector}</p>
+              <p className="text-[15px] text-[var(--ink-3)] md:pt-1 md:text-right tabular-nums">{project.year}</p>
+            </li>
           ))}
-        </div>
-
-        <div className="reveal mt-12 rounded-lg border border-[var(--gray-200)] bg-white p-6 md:p-7">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-            <div>
-              <h3 className="text-[17px] font-bold text-[var(--navy)]">Active work is updated by quarter.</h3>
-              <p className="mt-2 text-body-sm text-[var(--text-secondary)] max-w-2xl">
-                The 2026 register currently includes the first and second quarters from the approved project list.
-              </p>
-            </div>
-            <a href="mailto:info@powerserv.gr" className="btn btn-md btn-outline-dark shrink-0">
-              Discuss a Project
-            </a>
-          </div>
-        </div>
+        </ol>
       </div>
     </section>
   );

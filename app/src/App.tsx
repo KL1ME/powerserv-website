@@ -3,26 +3,21 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import './App.css';
 import Navigation from './components/sections/Navigation';
 import Hero from './components/sections/Hero';
-import TrustBar from './components/sections/TrustBar';
+import Sectors from './components/sections/Sectors';
 import About from './components/sections/About';
-import Services from './components/sections/Services';
-import Process from './components/sections/Process';
 import Projects from './components/sections/Projects';
-import Stats from './components/sections/Stats';
 import CTA from './components/sections/CTA';
 import Footer from './components/sections/Footer';
 import Team from './components/sections/Team';
+import ProjectsPage from './pages/ProjectsPage';
 
 function HomePage() {
   return (
     <>
       <Hero />
-      <TrustBar />
+      <Sectors />
       <About />
-      <Services />
-      <Process />
       <Projects />
-      <Stats />
       <CTA />
     </>
   );
@@ -55,12 +50,13 @@ function App() {
   }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       <Navigation />
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/team" element={<Team />} />
+          <Route path="/projects" element={<ProjectsPage />} />
         </Routes>
       </main>
       <Footer />
