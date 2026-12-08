@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import type { Project } from '@/data/projectTypes';
 import { sectorColor, sectors, type Sector } from '@/data/sectors';
 
@@ -16,15 +15,12 @@ const image: Record<Sector, string> = {
 
 type Props = {
   projects: Project[];
-  /** Filter mode: tiles are toggle buttons. */
-  selected?: Sector | null;
-  onSelect?: (sector: Sector | null) => void;
-  /** Link mode: tiles open the register filtered to the sector. */
-  linkTo?: (sector: Sector) => string;
+  selected: Sector | null;
+  onSelect: (sector: Sector | null) => void;
 };
 
-/** One photo tile per sector with its project count; a filter or a set of links. */
-export default function SectorTiles({ projects, selected = null, onSelect, linkTo }: Props) {
+/** One photo tile per sector with its project count; selecting one filters the projects. */
+export default function SectorTiles({ projects, selected, onSelect }: Props) {
   const tiles = sectors
     .map((sector) => ({ sector, count: projects.filter((p) => p.sector === sector).length }))
     .filter((t) => t.count > 0);
@@ -49,21 +45,15 @@ export default function SectorTiles({ projects, selected = null, onSelect, linkT
         const label = `${sector}: ${count} projects`;
         return (
           <li key={sector}>
-            {linkTo ? (
-              <Link to={linkTo(sector)} className={className} aria-label={label}>
-                {body}
-              </Link>
-            ) : (
-              <button
-                type="button"
-                className={className}
-                aria-label={label}
-                aria-pressed={selected === sector}
-                onClick={() => onSelect?.(selected === sector ? null : sector)}
-              >
-                {body}
-              </button>
-            )}
+            <button
+              type="button"
+              className={className}
+              aria-label={label}
+              aria-pressed={selected === sector}
+              onClick={() => onSelect(selected === sector ? null : sector)}
+            >
+              {body}
+            </button>
           </li>
         );
       })}

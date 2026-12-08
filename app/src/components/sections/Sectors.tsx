@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { projects } from '@/data/projects';
+import { detailed } from '@/lib/projectCovers';
 import { sectorColor, type Sector } from '@/data/sectors';
 
 const base = import.meta.env.BASE_URL;
@@ -16,7 +16,8 @@ const SECTORS: { name: Sector; line: string; image: string }[] = [
   { name: 'Environment', line: 'Recycling facilities, landfills and wastewater plants', image: 'assets/projects/project-environmental.jpg' },
 ];
 
-const count = (sector: Sector) => projects.filter((p) => p.sector === sector).length;
+/** Projects with a page of their own: what the projects page shows for the sector. */
+const count = (sector: Sector) => detailed.filter((p) => p.sector === sector).length;
 
 /** The six sectors as photo panels; each opens the project register filtered to it, or the contact details. */
 export default function Sectors() {

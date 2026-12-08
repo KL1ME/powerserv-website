@@ -8,17 +8,16 @@ import { projects } from '@/data/projects';
 import { disciplines, type Discipline, type Project } from '@/data/projectTypes';
 import { sectorColor, sectors, type Sector } from '@/data/sectors';
 import { detailed } from '@/lib/projectCovers';
-import { placeLabel, plural } from '@/lib/projectPlaces';
+import { plural } from '@/lib/projectPlaces';
 
 const YEARS = [...new Set(projects.map((p) => p.year))].sort((a, b) => a - b);
 const FIRST = YEARS[0];
 const LAST = YEARS[YEARS.length - 1];
 const ABROAD = [...new Set(projects.filter((p) => p.country !== 'Greece').map((p) => p.country))];
-const SECTORS = sectors.filter((s) => projects.some((p) => p.sector === s));
+const SECTORS = sectors.filter((s) => detailed.some((p) => p.sector === s));
 
-/** Project cards and register rows shown before "Show all". */
+/** Project cards shown before "Show all". */
 const SHEETS = 12;
-const ROWS = 30;
 
 function matches(project: Project, query: string) {
   if (!query) return true;
@@ -55,11 +54,10 @@ export default function ProjectsPage() {
   });
   const [discipline, setDiscipline] = useState<Discipline | null>(null);
   const [allSheets, setAllSheets] = useState(false);
-  const [allRows, setAllRows] = useState(false);
 
   const list = useMemo(() => {
     const q = query.trim();
-    return projects.filter(
+    return detailed.filter(
       (p) =>
         matches(p, q) &&
         (sector == null || p.sector === sector) &&
@@ -67,9 +65,8 @@ export default function ProjectsPage() {
     );
   }, [query, sector, discipline]);
 
-  const sheets = list.filter((p) => p.summary);
-  const rows = list.filter((p) => !p.summary);
-  const filtered = list.length !== projects.length;
+  const sheets = list;
+  const filtered = list.length !== detailed.length;
 
   const active: { label: string; clear: () => void }[] = [];
   if (query.trim()) active.push({ label: `“${query.trim()}”`, clear: () => setQuery('') });
@@ -131,7 +128,7 @@ export default function ProjectsPage() {
 
       <section className="container-wide pt-16 md:pt-20 pb-16 md:pb-20" aria-label="Filter by sector">
         <p className="text-[13px] text-[var(--ink-3)] mb-4">By sector · select one to filter</p>
-        <SectorTiles projects={projects} selected={sector} onSelect={setSector} />
+        <SectorTiles projects={detailed} selected={sector} onSelect={setSector} />
       </section>
 
       {/* ===== Filters ===== */}
@@ -184,7 +181,7 @@ export default function ProjectsPage() {
               </button>
             ))}
             <p className="text-[13px] text-[var(--ink-3)] tabular-nums pl-1" aria-live="polite">
-              {filtered ? `${list.length} of ${projects.length}` : `${projects.length} projects`}
+              {filtered ? `${list.length} of ${detailed.length}` : `${detailed.length} projects`}
             </p>
           </div>
         </div>
@@ -224,55 +221,6 @@ export default function ProjectsPage() {
           </section>
         )}
 
-        {/* ===== The rest of the register ===== */}
-        {rows.length > 0 && (
-          <section className="pt-20 md:pt-28" aria-labelledby="register-heading">
-            <div className="flex flex-wrap items-baseline justify-between gap-4 mb-3">
-              <h2 id="register-heading" className="text-h2">
-                More from the register
-              </h2>
-              <p className="text-[14px] text-[var(--ink-3)] tabular-nums">{plural(rows.length, 'project')}</p>
-            </div>
-            <p className="text-[15px] text-[var(--ink-3)] max-w-[60ch] mb-8">
-              The rest of the register, listed by title. Technical details for these projects are available on request.
-            </p>
-            <table className="register-table">
-              <thead>
-                <tr>
-                  <th scope="col">Year</th>
-                  <th scope="col">Project</th>
-                  <th scope="col">Location</th>
-                  <th scope="col">Sector</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(allRows ? rows : rows.slice(0, ROWS)).map((p) => (
-                  <tr key={p.id}>
-                    <td className="tabular-nums">{p.year}</td>
-                    <td>
-                      {p.title}
-                      {p.specs.length > 0 && <span className="register-spec">{p.specs.join(' · ')}</span>}
-                    </td>
-                    <td>{placeLabel(p)}</td>
-                    <td>
-                      <span className="inline-flex items-center gap-2">
-                        <i className="w-2 h-2 rounded-[2px] shrink-0" style={{ background: sectorColor[p.sector] }} aria-hidden="true" />
-                        {p.sector}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {!allRows && rows.length > ROWS && (
-              <div className="pt-10 text-center">
-                <button type="button" onClick={() => setAllRows(true)} className="btn btn-md btn-outline-dark">
-                  Show all {rows.length} projects
-                </button>
-              </div>
-            )}
-          </section>
-        )}
       </div>
     </>
   );
