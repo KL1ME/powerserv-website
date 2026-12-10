@@ -42,7 +42,7 @@ export default function Footer() {
               Integrated engineering solutions for the marine, energy, and industrial sectors. From concept to commissioning.
             </p>
             <a
-              href="https://www.linkedin.com/company/powerserv"
+              href="https://www.linkedin.com/company/powerservhellas/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-grid place-items-center w-9 h-9 border border-[var(--rule)] text-[var(--ink-2)] hover:bg-white/10 hover:text-[var(--ink)] transition-colors duration-200"
